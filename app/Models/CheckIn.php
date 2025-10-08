@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\MealRecord;
 
 class CheckIn extends Pivot
 {
@@ -75,6 +76,6 @@ class CheckIn extends Pivot
     }
     public function mealRecords(): HasMany
     {
-        return $this->hasMany(Meal::class);
+        return $this->hasMany(MealRecord::class);
     }
 }
