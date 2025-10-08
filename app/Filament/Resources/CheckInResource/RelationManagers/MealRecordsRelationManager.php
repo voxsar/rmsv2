@@ -20,7 +20,7 @@ class MealRecordsRelationManager extends RelationManager
                 Forms\Components\DateTimePicker::make('date_of_transit')
                     ->required(),
                 Forms\Components\Select::make('transit_type')
-                    ->options(MealRecord::MEAL_TYPES)
+                    ->options(MealRecord::TRANSIT_TYPES)
                     ->required(),
             ]);
     }
@@ -29,12 +29,12 @@ class MealRecordsRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('date')
+                Tables\Columns\TextColumn::make('date_of_transit')
                     ->dateTime()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('transit_type')
                     ->badge()
-                    ->formatStateUsing(fn (string $state): string => MealRecord::MEAL_TYPES[$state] ?? $state),
+                    ->formatStateUsing(fn (string $state): string => MealRecord::TRANSIT_TYPES[$state] ?? $state),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -42,7 +42,7 @@ class MealRecordsRelationManager extends RelationManager
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('transit_type')
-                    ->options(MealRecord::MEAL_TYPES),
+                    ->options(MealRecord::TRANSIT_TYPES),
             ])
             ->headerActions([
                 Tables\Actions\CreateAction::make(),
@@ -56,6 +56,6 @@ class MealRecordsRelationManager extends RelationManager
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
-            ->defaultSort('date', 'desc');
+            ->defaultSort('date_of_transit', 'desc');
     }
 }
