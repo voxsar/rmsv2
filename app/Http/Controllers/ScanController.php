@@ -263,10 +263,13 @@ class ScanController extends Controller
     {
         // Find active check-in for this guest
         $checkIn = CheckIn::where('guest_id', $guest->id)
-						->whereDate('date_of_departure', '>', Carbon::now())
-						->orWhereNull('date_of_departure')
-                        ->first();
-                        
+            ->where(function ($query) {
+                $query->whereNull('date_of_departure')
+                    ->orWhereDate('date_of_departure', '>', Carbon::now());
+            })
+            ->latest('date_of_arrival')
+            ->first();
+
         if (!$checkIn) {
             return response()->json([
                 'success' => false,
@@ -274,11 +277,9 @@ class ScanController extends Controller
                 'action' => 'denied'
             ]);
         }
-        
-        // Determine meal type based on current time
-        $currentHour = Carbon::now()->hour;
 
-		$meals = Meal::all();
+        $now = Carbon::now();
+        $currentDay = $now->format('l');
 
 		foreach ($meals as $meal) {
 			
