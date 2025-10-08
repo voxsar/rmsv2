@@ -383,15 +383,15 @@ class ScanController extends Controller
         $consumableId = $request->consumable_id;
         $quantity = $request->quantity;
 
-		$customRequest = CustomRequest::updateOrCreate([
-			'guest_id' => $checkIn->guest_id,
-			'room_id' => $checkIn->room_id,
-			'consumable_id' => $consumableId,
-		], [
-			'quantity' => $quantity,
-			'status' => 'pending',
-			'request_type' => 'consumable',
-		]);
+                $customRequest = CustomRequest::updateOrCreate([
+                        'guest_id' => $checkIn->guest_id,
+                        'room_id' => $checkIn->room_id,
+                        'consumable_id' => $consumableId,
+                ], [
+                        'quantity' => $quantity,
+                        'status' => 'pending',
+                        'request_type' => CustomRequest::REQUEST_TYPE_CONSUMABLE,
+                ]);
         
         // Check if consumable already exists for this check-in
         //$existingConsumable = $checkIn->consumables()->where('consumable_id', $consumableId)->first();

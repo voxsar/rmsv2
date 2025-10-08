@@ -31,13 +31,21 @@ class CustomRequest extends Pivot
     ];
 
     /**
+     * Request type identifiers
+     */
+    public const REQUEST_TYPE_LATE_DINNER = 'LATE_DINNER';
+    public const REQUEST_TYPE_ABSENCE = 'ABSENCE';
+    public const REQUEST_TYPE_CONSUMABLE = 'CONSUMABLE';
+    public const REQUEST_TYPE_OTHER = 'OTHER';
+
+    /**
      * Request types available in the system
      */
     public const REQUEST_TYPES = [
-        'LATE_DINNER' => 'Late Dinner',
-        'ABSENCE' => 'Absence',
-        'CONSUMABLE' => 'Consumable',
-        'OTHER' => 'Other',
+        self::REQUEST_TYPE_LATE_DINNER => 'Late Dinner',
+        self::REQUEST_TYPE_ABSENCE => 'Absence',
+        self::REQUEST_TYPE_CONSUMABLE => 'Consumable',
+        self::REQUEST_TYPE_OTHER => 'Other',
     ];
 
     /**
