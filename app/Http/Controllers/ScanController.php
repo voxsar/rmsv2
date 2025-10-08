@@ -87,12 +87,16 @@ class ScanController extends Controller
     private function handleDoorScan($guest, $room, $scanner)
     {
         // Find active check-in for this guest and room
+        $now = Carbon::now();
+
         $checkIn = CheckIn::where('guest_id', $guest->id)
-                        ->where('room_id', $room->id)
-						//date of departure more than now
-						->whereDate('date_of_departure', '>', Carbon::now())
-						->orWhereNull('date_of_departure')
-                        ->first();
+            ->where('room_id', $room->id)
+            //date of departure more than now
+            ->where(function ($query) use ($now) {
+                $query->whereDate('date_of_departure', '>', $now)
+                    ->orWhereNull('date_of_departure');
+            })
+            ->first();
                         
         if (!$checkIn) {
             return response()->json([
@@ -140,11 +144,15 @@ class ScanController extends Controller
     private function handleGateScan($guest, $room, $scanner)
     {
         // Find if there's an active check-in
+        $now = Carbon::now();
+
         $checkIn = CheckIn::where('guest_id', $guest->id)
-                        ->where('room_id', $room->id)
-						->whereDate('date_of_departure', '>', Carbon::now())
-						->orWhereNull('date_of_departure')
-                        ->first();
+            ->where('room_id', $room->id)
+            ->where(function ($query) use ($now) {
+                $query->whereDate('date_of_departure', '>', $now)
+                    ->orWhereNull('date_of_departure');
+            })
+            ->first();
         
         if ($checkIn) {
             // This is a checkout
@@ -228,11 +236,15 @@ class ScanController extends Controller
     private function handleConsumableScan($guest, $room, $scanner)
     {
         // Find active check-in for this guest and room
+        $now = Carbon::now();
+
         $checkIn = CheckIn::where('guest_id', $guest->id)
-                        ->where('room_id', $room->id)
-                        ->whereDate('date_of_departure', '>', Carbon::now())
-                        ->orWhereNull('date_of_departure')
-                        ->first();
+            ->where('room_id', $room->id)
+            ->where(function ($query) use ($now) {
+                $query->whereDate('date_of_departure', '>', $now)
+                    ->orWhereNull('date_of_departure');
+            })
+            ->first();
                         
         if (!$checkIn) {
             return response()->json([
@@ -262,10 +274,13 @@ class ScanController extends Controller
     private function handleRestaurantScan($guest, $room, $scanner)
     {
         // Find active check-in for this guest
+        $now = Carbon::now();
+
         $checkIn = CheckIn::where('guest_id', $guest->id)
-            ->where(function ($query) {
+            ->where('room_id', $room->id)
+            ->where(function ($query) use ($now) {
                 $query->whereNull('date_of_departure')
-                    ->orWhereDate('date_of_departure', '>', Carbon::now());
+                    ->orWhereDate('date_of_departure', '>', $now);
             })
             ->latest('date_of_arrival')
             ->first();
@@ -278,7 +293,6 @@ class ScanController extends Controller
             ]);
         }
 
-        $now = Carbon::now();
         $currentDay = $now->format('l');
 
 		foreach ($meals as $meal) {
@@ -350,11 +364,15 @@ class ScanController extends Controller
     public function consumablesPage(Scanner $scanner, Guest $guest, Room $room)
     {
         // Find active check-in for this guest and room
+        $now = Carbon::now();
+
         $checkIn = CheckIn::where('guest_id', $guest->id)
-                        ->where('room_id', $room->id)
-						->whereDate('date_of_departure', '>', Carbon::now())
-						->orWhereNull('date_of_departure')
-                        ->first();
+            ->where('room_id', $room->id)
+            ->where(function ($query) use ($now) {
+                $query->whereDate('date_of_departure', '>', $now)
+                    ->orWhereNull('date_of_departure');
+            })
+            ->first();
                         
         if (!$checkIn) {
             return view('scanning.error', [
