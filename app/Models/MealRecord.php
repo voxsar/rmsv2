@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+use App\Models\Meal;
+
 class MealRecord extends Model
 {
     use HasFactory;
@@ -23,12 +25,9 @@ class MealRecord extends Model
     ];
 
     /**
-     * The possible meal types.
+     * The meal types that can be stored in the transit_type column.
      */
-    public const TRANSIT_TYPES = [
-		'CHECK_IN' => 'Check In',
-		'CHECK_OUT' => 'Check Out',
-    ];
+    public const MEAL_TYPES = Meal::MEAL_TYPES;
 
     public function checkIn(): BelongsTo
     {

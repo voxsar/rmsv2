@@ -2,6 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+if (class_exists('App\\Filament\\Widgets\\DailyReportWidget', false)) {
+    return;
+}
+
 use App\Models\DailyReport;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\DatePicker;
