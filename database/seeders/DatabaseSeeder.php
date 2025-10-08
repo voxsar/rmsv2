@@ -126,63 +126,73 @@ class DatabaseSeeder extends Seeder
 			],
 		]);
 
-		Consumable::insert([
-			[
+                Consumable::insert([
+                        [
                 'name' => 'Late Dinner',
                 'description' => 'Late dinner request by guest',
                 'price' => 0,
                 'is_visible' => false,
             ],
-			[
-				"name" => "Coke",
-				"description" => "Coke 500ml",
-				"price" => 150.00,
-			],
-			[
-				"name" => "Toothpaste",
-				"description" => "Toothpaste 100g",
-				"price" => 200.00,
-			],
-			[
-				"name" => "Shampoo",
-				"description" => "Shampoo 200ml",
-				"price" => 300.00,
-			],
-			[
-				"name" => "Soap",
-				"description" => "Soap 100g",
-				"price" => 50.00,
-			],
-			[
-				"name" => "Towel",
-				"description" => "Towel Large",
-				"price" => 500.00,
-			],
-			[
-				"name" => "Toothbrush",
-				"description" => "Toothbrush Soft",
-				"price" => 100.00,
-			],
-			[
-				"name" => "Shaving Kit",
-				"description" => "Shaving Kit Disposable",
-				"price" => 250.00,
-			],
-			[
-				"name" => "Chips",
-				"description" => "Chips 50g",
-				"price" => 75.00,
-			],
-			[
-				"name" => "Chocolate Bar",
-				"description" => "Chocolate Bar 100g",
-				"price" => 120.00,
-			],
-			[
-				"name" => "Energy Drink",
-				"description" => "Energy Drink 250ml",
-				"price" => 200.00,
-			],
-		 ]);
+                        [
+                                "name" => "Coke",
+                                "description" => "Coke 500ml",
+                                "price" => 150.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Toothpaste",
+                                "description" => "Toothpaste 100g",
+                                "price" => 200.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Shampoo",
+                                "description" => "Shampoo 200ml",
+                                "price" => 300.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Soap",
+                                "description" => "Soap 100g",
+                                "price" => 50.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Towel",
+                                "description" => "Towel Large",
+                                "price" => 500.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Toothbrush",
+                                "description" => "Toothbrush Soft",
+                                "price" => 100.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Shaving Kit",
+                                "description" => "Shaving Kit Disposable",
+                                "price" => 250.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Chips",
+                                "description" => "Chips 50g",
+                                "price" => 75.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Chocolate Bar",
+                                "description" => "Chocolate Bar 100g",
+                                "price" => 120.00,
+                                "is_visible" => true,
+                        ],
+                        [
+                                "name" => "Energy Drink",
+                                "description" => "Energy Drink 250ml",
+                                "price" => 200.00,
+                                "is_visible" => true,
+                        ],
+                 ]);
     }
 }
