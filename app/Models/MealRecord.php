@@ -28,11 +28,6 @@ class MealRecord extends Model
      * The meal types that can be stored in the transit_type column.
      */
     public const MEAL_TYPES = Meal::MEAL_TYPES;
-  
-    public const TRANSIT_TYPES = [
-        'CHECK_IN' => 'Check In',
-        'CHECK_OUT' => 'Check Out',
-    ];
 
     public function checkIn(): BelongsTo
     {
