@@ -18,6 +18,7 @@ class CustomRequest extends Pivot
         'guest_id',
         'room_id',
         'consumable_id',
+        'quantity',
         'request_type',
         'description',
         'status',

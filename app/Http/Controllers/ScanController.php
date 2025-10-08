@@ -394,7 +394,7 @@ class ScanController extends Controller
                         'consumable_id' => $consumableId,
                 ], [
                         'quantity' => $quantity,
-                        'status' => 'pending',
+                        'status' => 'PENDING',
                         'request_type' => CustomRequest::REQUEST_TYPE_CONSUMABLE,
                 ]);
         
