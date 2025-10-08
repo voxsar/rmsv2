@@ -17,11 +17,11 @@ class CustomRequestService
     public function processRequest(CustomRequest $request)
     {
         switch ($request->request_type) {
-            case 'LATE_DINNER':
+            case CustomRequest::REQUEST_TYPE_LATE_DINNER:
                 return $this->processLateDinnerRequest($request);
-            case 'ABSENCE':
+            case CustomRequest::REQUEST_TYPE_ABSENCE:
                 return $request; // No special processing needed
-            case 'CONSUMABLE':
+            case CustomRequest::REQUEST_TYPE_CONSUMABLE:
                 return $request; // No special processing needed
             default:
                 return $request;
