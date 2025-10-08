@@ -97,7 +97,7 @@
                             <p class="text-muted mb-0">Room: {{ $room->room_no }}</p>
                         </div>
                         <div>
-                            <a href="{{ route('scanner.scan', 1) }}" class="btn btn-outline-secondary">
+                            <a href="{{ route('scanner.scan', $scanner->id) }}" class="btn btn-outline-secondary">
                                 <i class="bi bi-arrow-left"></i> Back to Scanner
                             </a>
                         </div>
