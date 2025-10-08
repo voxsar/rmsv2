@@ -248,7 +248,11 @@ class ScanController extends Controller
             'message' => 'Redirecting to consumables page',
             'guest' => $guest->first_name . ' ' . $guest->last_name,
             'action' => 'redirect',
-            'redirect_url' => route('consumables.page', ['guest' => $guest->id, 'room' => $room->id])
+            'redirect_url' => route('consumables.page', [
+                'scanner' => $scanner->id,
+                'guest' => $guest->id,
+                'room' => $room->id,
+            ])
         ]);
     }
     
@@ -342,7 +346,7 @@ class ScanController extends Controller
     /**
      * Show consumables page for a guest
      */
-    public function consumablesPage(Guest $guest, Room $room, Scanner $scanner)
+    public function consumablesPage(Scanner $scanner, Guest $guest, Room $room)
     {
         // Find active check-in for this guest and room
         $checkIn = CheckIn::where('guest_id', $guest->id)
@@ -363,7 +367,7 @@ class ScanController extends Controller
         // Get current consumables for this check-in
         //$currentConsumables = $checkIn->consumables()->get();
         
-        return view('scanning.consumables', compact('guest', 'room', 'checkIn', 'consumables'));
+        return view('scanning.consumables', compact('scanner', 'guest', 'room', 'checkIn', 'consumables'));
     }
     
     /**
