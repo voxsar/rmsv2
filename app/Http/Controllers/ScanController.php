@@ -248,7 +248,11 @@ class ScanController extends Controller
             'message' => 'Redirecting to consumables page',
             'guest' => $guest->first_name . ' ' . $guest->last_name,
             'action' => 'redirect',
-            'redirect_url' => route('consumables.page', ['guest' => $guest->id, 'room' => $room->id])
+            'redirect_url' => route('consumables.page', [
+                'scanner' => $scanner->id,
+                'guest' => $guest->id,
+                'room' => $room->id,
+            ])
         ]);
     }
     
@@ -277,52 +281,94 @@ class ScanController extends Controller
         $now = Carbon::now();
         $currentDay = $now->format('l');
 
-        $matchingMeal = Meal::all()->first(function ($meal) use ($currentDay, $now) {
-            $availableDays = $meal->week_day ?? [];
-
-            return in_array($currentDay, $availableDays, true)
-                && $now->between($meal->range_start, $meal->range_end);
-        });
-
-        if (!$matchingMeal) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No meal service is available at this time',
-                'action' => 'denied',
+		foreach ($meals as $meal) {
+			
+			$mealType = "LUNCH";
+			$mealId = 1;
+			
+			foreach ($meals as $meal) {
+				if (in_array(Carbon::now()->format('l'), $meal->week_day)) {
+					if (Carbon::now()->between($meal->range_start, $meal->range_end)) {
+						$mealType = $meal->meal_type;
+						$mealId = $meal->id;
+						break;
+					}
+				}
+			}
+			
+			/*if ($currentHour >= 6 && $currentHour < 11) {
+				$mealType = 'BREAKFAST';
+			} elseif ($currentHour >= 11 && $currentHour < 16) {
+				$mealType = 'LUNCH';
+			} elseif ($currentHour >= 16 && $currentHour < 22) {
+				$mealType = 'DINNER';
+			} else {
+				return response()->json([
+					'success' => false,
+					'message' => 'Restaurant is currently closed',
+					'action' => 'denied'
+				]);
+			}*/
+			
+			// Check if the guest has already had this meal today
+			$existingMeal = MealRecord::where('guest_id', $checkIn->guest_id)
+									->where('room_id', $checkIn->room_id)
+									->whereDate('date_of_transit', Carbon::today())
+									->where('transit_type', $mealType)
+									->first();
+									
+			if ($existingMeal) {
+				return response()->json([
+					'success' => false,
+					'message' => 'You have already had ' . Meal::MEAL_TYPES[$mealType] . ' today',
+					'action' => 'denied'
+				]);
+			}
+			
+			// Create a new meal record
+			$mealRecord = new MealRecord();
+			$mealRecord->guest_id = $checkIn->guest_id;
+			$mealRecord->room_id = $checkIn->room_id;
+			$mealRecord->meal_id = $mealId;
+			$mealRecord->date_of_transit = Carbon::now();
+			$mealRecord->transit_type = $mealType;
+			$mealRecord->save();
+			
+			return response()->json([
+				'success' => true,
+				'message' => Meal::MEAL_TYPES[$mealType] . ' recorded successfully',
+				'guest' => $guest->first_name . ' ' . $guest->last_name,
+				'action' => 'mealed'
+			]);
+    	}
+	
+	}
+    
+    /**
+     * Show consumables page for a guest
+     */
+    public function consumablesPage(Scanner $scanner, Guest $guest, Room $room)
+    {
+        // Find active check-in for this guest and room
+        $checkIn = CheckIn::where('guest_id', $guest->id)
+                        ->where('room_id', $room->id)
+						->whereDate('date_of_departure', '>', Carbon::now())
+						->orWhereNull('date_of_departure')
+                        ->first();
+                        
+        if (!$checkIn) {
+            return view('scanning.error', [
+                'message' => 'No active check-in found for this guest and room'
             ]);
         }
-
-        $mealType = $matchingMeal->meal_type;
-        $mealLabel = Meal::MEAL_TYPES[$mealType] ?? $mealType;
-
-        $existingMeal = MealRecord::where('guest_id', $checkIn->guest_id)
-            ->where('room_id', $checkIn->room_id)
-            ->whereDate('date_of_transit', $now)
-            ->where('transit_type', $mealType)
-            ->first();
-
-        if ($existingMeal) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You have already had ' . $mealLabel . ' today',
-                'action' => 'denied'
-            ]);
-        }
-
-        $mealRecord = new MealRecord();
-        $mealRecord->guest_id = $checkIn->guest_id;
-        $mealRecord->room_id = $checkIn->room_id;
-        $mealRecord->meal_id = $matchingMeal->id;
-        $mealRecord->date_of_transit = $now;
-        $mealRecord->transit_type = $mealType;
-        $mealRecord->save();
-
-        return response()->json([
-            'success' => true,
-            'message' => $mealLabel . ' recorded successfully',
-            'guest' => $guest->first_name . ' ' . $guest->last_name,
-            'action' => 'mealed'
-        ]);
+        
+        // Get all available consumables that are marked as visible
+        $consumables = Consumable::where('is_visible', true)->get();
+        
+        // Get current consumables for this check-in
+        //$currentConsumables = $checkIn->consumables()->get();
+        
+        return view('scanning.consumables', compact('scanner', 'guest', 'room', 'checkIn', 'consumables'));
     }
     
     /**
@@ -342,15 +388,15 @@ class ScanController extends Controller
         $consumableId = $request->consumable_id;
         $quantity = $request->quantity;
 
-		$customRequest = CustomRequest::updateOrCreate([
-			'guest_id' => $checkIn->guest_id,
-			'room_id' => $checkIn->room_id,
-			'consumable_id' => $consumableId,
-		], [
-			'quantity' => $quantity,
-			'status' => 'pending',
-			'request_type' => 'consumable',
-		]);
+                $customRequest = CustomRequest::updateOrCreate([
+                        'guest_id' => $checkIn->guest_id,
+                        'room_id' => $checkIn->room_id,
+                        'consumable_id' => $consumableId,
+                ], [
+                        'quantity' => $quantity,
+                        'status' => 'pending',
+                        'request_type' => CustomRequest::REQUEST_TYPE_CONSUMABLE,
+                ]);
         
         // Check if consumable already exists for this check-in
         //$existingConsumable = $checkIn->consumables()->where('consumable_id', $consumableId)->first();

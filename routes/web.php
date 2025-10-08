@@ -27,5 +27,5 @@ Route::get('/scan/{scanner}', [ScanController::class, 'scanPage'])->name('scanne
 Route::post('/scan/{scanner}/process', [ScanController::class, 'processQrScan'])->name('scanner.process');
 
 // Consumables routes
-Route::get('/consumables/{guest}/{room}', [ScanController::class, 'consumablesPage'])->name('consumables.page');
+Route::get('/consumables/{scanner}/{guest}/{room}', [ScanController::class, 'consumablesPage'])->name('consumables.page');
 Route::post('/consumables/request/{checkIn}', [ScanController::class, 'requestConsumable'])->name('consumables.request');

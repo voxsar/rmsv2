@@ -12,11 +12,11 @@ class MealRecord extends Model
 {
     use HasFactory;
 
-	protected $fillable = [
+    protected $fillable = [
         'guest_id',
         'room_id',
         'meal_id',
-		'date_of_transit',
+        'date_of_transit',
         'transit_type',
     ];
 
@@ -28,6 +28,11 @@ class MealRecord extends Model
      * The meal types that can be stored in the transit_type column.
      */
     public const MEAL_TYPES = Meal::MEAL_TYPES;
+  
+    public const TRANSIT_TYPES = [
+        'CHECK_IN' => 'Check In',
+        'CHECK_OUT' => 'Check Out',
+    ];
 
     public function checkIn(): BelongsTo
     {
