@@ -2,10 +2,7 @@
 
 namespace App\Filament\Resources;
 
-use Log;
 use App\Filament\Resources\MealRecordResource\Pages;
-use App\Filament\Resources\MealRecordResource\RelationManagers;
-use App\Models\Transit;
 use App\Models\MealRecord;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -58,7 +55,7 @@ class MealRecordResource extends Resource
                 Forms\Components\DateTimePicker::make('date_of_transit')
                     ->required(),
                 Forms\Components\Select::make('transit_type')
-                    ->options(Transit::TRANSIT_TYPES)
+                    ->options(MealRecord::MEAL_TYPES)
                     ->required(),
             ]);
     }
@@ -72,18 +69,19 @@ class MealRecordResource extends Resource
 					->dateTime()
 					->sortable(),
                 Tables\Columns\TextColumn::make('transit_type')
-					->sortable()
+                                        ->sortable()
                     ->badge()
+                    ->formatStateUsing(fn (?string $state): string => $state ? (MealRecord::MEAL_TYPES[$state] ?? $state) : '')
                     ->toggleable(),
 				Tables\Columns\TextColumn::make('meal.meal_type')
 					->sortable()
 					->badge()
 					->label('Meal'),
-				Tables\Columns\TextColumn::make("guest.first_name")
+                                Tables\Columns\TextColumn::make('guest.first_name')
                     ->label('Guest')
                     ->sortable(['guest.first_name'])
                     ->searchable(['guest.first_name'])
-                    ->description(fn ($record) => $record->guest ? "Guest: {$record->guest->phone}, TRN: {$record->room->trn}" : null),
+                    ->description(fn ($record) => $record->guest && $record->guest->phone ? "Phone: {$record->guest->phone}" : null),
 				Tables\Columns\TextColumn::make('room.room_no')
                     ->label('Room Number')
                     ->sortable(['room.room_no'])
